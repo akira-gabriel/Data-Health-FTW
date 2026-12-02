@@ -12,13 +12,17 @@ def _databricks_session():
 def _local_session():
     from pyspark.sql import SparkSession
 
-    return (
+    builder = (
         SparkSession.builder.master("local[1]")
         .appName("data-health-ftw-tests")
         .config("spark.ui.enabled", "false")
         .config("spark.sql.shuffle.partitions", "1")
-        .getOrCreate()
+        .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+        .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
     )
+    from delta import configure_spark_with_delta_pip
+
+    return configure_spark_with_delta_pip(builder).getOrCreate()
 
 
 @pytest.fixture(scope="session")
