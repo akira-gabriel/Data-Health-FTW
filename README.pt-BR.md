@@ -55,7 +55,7 @@ Tamanho do painel: até 185 países x 8 anos = 1.480 linhas. A janela de modelag
 - **Features esparsas descartadas.** `child_stunting_prev` (70-87% nulos em todos os anos), `high_glucose_prev` (só 2000 e 2010), `hypertension_prev` (só até 2019) e `mdg_indicator` / `hiv_indicator` (~25% nulos e definições vagas).
 - **Feature de gasto derivada.** `gov_health_spend_per_capita_usd` não é mais publicada pelo Xmart, então é reconstruída como gasto corrente em saúde per capita (US$) vezes a fração do gasto governamental doméstico no gasto corrente (ambos em moeda nacional). Conferida com os valores antigos: diferença média absoluta de 0,02 US$ sobre uma média de 675 US$.
 - **Estimativas de tabagismo revisadas.** `smoking_prev` difere pouco dos valores antigos, a diferença média absoluta de cerca de 1 ponto percentual, concentrada em poucos países, sem viés sistemático, a série inclui projeções da OMS para 2025 e 2030.
-- **A janela de modelagem começa em 2010.** `pm25_exposure` é 100% nulo em 2000.
+- **A janela de modelagem começa apenas em 2010**, na tabela `gho_wide`, a coluna `pm25_exposure` é totalmente nula até 2009.
 - **Lacunas em `smoking_prev`.** 2019 e 2023 estão totalmente ausentes, então o último valor observado é propagado dentro de cada país (apenas valores do passado, para evitar vazamento que prejudicaria os modelos de machine learning).
 
 ## Machine learning
