@@ -55,7 +55,7 @@ Panel size: up to 185 countries x 8 years = 1,480 rows. The modeling window is 2
 - **Sparse features dropped.** `child_stunting_prev` (70-87% null in every year), `high_glucose_prev` (only 2000 and 2010), `hypertension_prev` (only up to 2019) and `mdg_indicator` / `hiv_indicator` (~25% null and vague definitions).
 - **Derived spending feature.** `gov_health_spend_per_capita_usd` is no longer published by Xmart, so it is rebuilt as current health expenditure per capita (US$) times the share of domestic government spending in current expenditure (both in national currency). Checked against the old values: mean absolute difference of US$0.02 on a mean of US$675.
 - **Revised smoking estimates.** `smoking_prev` differs only slightly from the old values, with a mean absolute difference of about 1 percentage point concentrated in a few countries and no systematic bias. The series includes WHO projections for 2025 and 2030.
-- **The modeling window starts in 2010.** `pm25_exposure` is 100% null in 2000.
+- **The modeling window starts in 2010:** in the `gho_wide` table, the `pm25_exposure` column is entirely null up to 2009.
 - **Gaps in `smoking_prev`.** 2019 and 2023 are entirely missing, so the last observed value is carried forward within each country (past values only, to avoid leakage that would hurt the machine learning models).
 
 ## Machine learning
