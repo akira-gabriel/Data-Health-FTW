@@ -56,7 +56,7 @@ Panel size: up to 185 countries x 8 years = 1,480 rows. The modeling window is 2
 - **Derived spending feature.** `gov_health_spend_per_capita_usd` is no longer published by Xmart, so it is rebuilt as current health expenditure per capita (US$) times the share of domestic government spending in current expenditure (both in national currency). Checked against the old values: mean absolute difference of US$0.02 on a mean of US$675.
 - **Revised smoking estimates.** `smoking_prev` differs only slightly from the old values, with a mean absolute difference of about 1 percentage point concentrated in a few countries and no systematic bias. The series includes WHO projections for 2025 and 2030.
 - **The modeling window starts in 2010.** `pm25_exposure` is 100% null in 2000.
-- **Gaps in `smoking_prev`.** 2019 and 2021 are entirely missing, so the last observed value is carried forward within each country (past values only, to avoid leakage that would hurt the machine learning models).
+- **Gaps in `smoking_prev`.** 2019 and 2023 are entirely missing, so the last observed value is carried forward within each country (past values only, to avoid leakage that would hurt the machine learning models).
 
 ## Machine learning
 
