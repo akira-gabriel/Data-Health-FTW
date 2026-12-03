@@ -27,16 +27,16 @@ def _get_json(
     for attempt in range(1, max_attempts + 1):
         try:
             response = session.get(url, params=params, timeout=timeout)
-            if response.status_code in RETRYABLE_STATUS_CODES and attempt < max_attempts:
-                raise requests.HTTPError(f"retryable status {response.status_code}")
-            response.raise_for_status()
-            return response.json()
-        except (requests.ConnectionError, requests.Timeout, requests.HTTPError):
+        except (requests.ConnectionError, requests.Timeout):
             if attempt == max_attempts:
                 raise
-            wait = backoff_seconds * 2 ** (attempt - 1)
-            logger.warning("Retry %d/%d for %s in %.0fs", attempt, max_attempts, url, wait)
-            time.sleep(wait)
+        else:
+            if response.status_code not in RETRYABLE_STATUS_CODES or attempt == max_attempts:
+                response.raise_for_status()  # 4xx and other permanent errors fail right away
+                return response.json()
+        wait = backoff_seconds * 2 ** (attempt - 1)
+        logger.warning("Retry %d/%d for %s in %.0fs", attempt, max_attempts, url, wait)
+        time.sleep(wait)
     raise RuntimeError("unreachable")
 
 
@@ -52,11 +52,16 @@ def fetch_all_pages(
     skip = 0
     next_url: str | None = url
     next_params: dict | None = {**params, "$top": page_size, "$skip": 0}
+    previous_batch: list[dict] | None = None
     while next_url:
         payload = _get_json(session, next_url, next_params, timeout)
         batch = payload.get("value", [])
         if not batch:
             break
+        if batch == previous_batch:
+            logger.warning("Page repeated for %s: server ignored $skip, stopping", url)
+            break
+        previous_batch = batch
         records.extend(batch)
         next_url = payload.get("@odata.nextLink")
         if next_url:

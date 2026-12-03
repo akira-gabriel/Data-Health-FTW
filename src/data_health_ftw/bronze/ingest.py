@@ -3,8 +3,10 @@ from datetime import datetime, timezone
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
+
 from data_health_ftw.bronze import gho_client, transform
 from data_health_ftw.common import config
+from data_health_ftw.common.delta_io import overwrite_snapshot
 
 logger = logging.getLogger(__name__)
 
@@ -39,13 +41,7 @@ def run(spark: SparkSession) -> None:
     )
 
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {config.BRONZE_SCHEMA}")
-    (
-        bronze_df.write.format("delta")
-        .mode("overwrite")
-        .option("replaceWhere", f"_ingestion_date = '{ingestion_date}'")
-        .option("mergeSchema", "true")
-        .saveAsTable(config.BRONZE_TABLE)
-    )
+    overwrite_snapshot(spark, bronze_df, config.BRONZE_TABLE, "_ingestion_date", ingestion_date)
     logger.info("Snapshot %s written: %d rows", ingestion_date, bronze_df.count())
 
 

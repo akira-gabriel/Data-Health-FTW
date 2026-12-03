@@ -86,3 +86,49 @@ def test_get_json_raises_after_last_attempt(monkeypatch):
     session = FakeSession([FakeResponse({}, 503)] * 3)
     with pytest.raises(requests.HTTPError):
         gho_client._get_json(session, "http://x", None, 5, max_attempts=3)
+
+def test_get_json_does_not_retry_client_errors(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(gho_client.time, "sleep", sleeps.append)
+    session = FakeSession([FakeResponse({}, 404), FakeResponse({"value": [1]})])
+    with pytest.raises(requests.HTTPError):
+        gho_client._get_json(session, "http://x", None, 5)
+    assert len(session.calls) == 1
+    assert sleeps == []
+
+
+def test_get_json_retries_connection_errors(monkeypatch):
+    monkeypatch.setattr(gho_client.time, "sleep", lambda _: None)
+
+    class FlakySession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, url, params=None, timeout=None):
+            self.calls += 1
+            if self.calls == 1:
+                raise requests.ConnectionError("boom")
+            return FakeResponse({"value": [1]})
+
+    session = FlakySession()
+    assert gho_client._get_json(session, "http://x", None, 5)["value"] == [1]
+    assert session.calls == 2
+
+
+def test_get_json_raises_connection_error_after_last_attempt(monkeypatch):
+    monkeypatch.setattr(gho_client.time, "sleep", lambda _: None)
+
+    class DownSession:
+        def get(self, url, params=None, timeout=None):
+            raise requests.Timeout("slow")
+
+    with pytest.raises(requests.Timeout):
+        gho_client._get_json(DownSession(), "http://x", None, 5, max_attempts=2)
+
+
+def test_fetch_all_pages_stops_when_server_ignores_skip():
+    page = [{"a": 1}, {"a": 2}]
+    session = FakeSession([FakeResponse({"value": page}) for _ in range(5)])
+    rows = gho_client.fetch_all_pages(session, "http://x/E", {}, 5, page_size=2)
+    assert rows == page
+    assert len(session.calls) == 2
